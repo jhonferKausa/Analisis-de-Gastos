@@ -73,3 +73,18 @@ class TransaccionServicio:
                 "gastos": gastos,
                 "balance": balance
                 }
+    
+    def filtrar_trans(self, id_usuario, nombre_categoria=None, tipo_categoria=None, fecha_inicio=None, fecha_fin=None):
+        resultado = self.dao.filtrar_trans(id_usuario, nombre_categoria, tipo_categoria, fecha_inicio, fecha_fin)
+        if isinstance(resultado, dict) and not resultado.get("exito", True):
+            return resultado
+        transacciones = []
+        for r in resultado:
+            transacciones.append({
+                "id_transaccion": r[0],
+                "fecha": r[1],
+                "monto": r[2],
+                "categoria": r[3],
+                "tipo": r[4]
+            })
+        return transacciones

@@ -33,3 +33,16 @@ def eliminar_transaccion(id):
 def cal_balance(id_usuario, anio, mes):
     resultado = servicio.cal_balance(id_usuario, anio, mes)
     return jsonify(resultado)
+
+@transaccion_bp.route('/filtrar', methods=['GET'])
+def filtrar_trans():
+    id_usuario = request.args.get('id_usuario', type=int)
+    categoria = request.args.get('nombre_categoria')
+    tipo = request.args.get('tipo_categoria')
+    fecha_inicio = request.args.get('fecha_inicio')
+    fecha_fin = request.args.get('fecha_fin')
+    resultados = servicio.filtrar_trans(id_usuario, categoria, tipo, fecha_inicio, fecha_fin)
+    return jsonify({
+        "exito": True,
+        "transacciones": resultados
+    })

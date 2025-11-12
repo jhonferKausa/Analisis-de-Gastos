@@ -163,3 +163,42 @@ class TransaccionDao:
                 cursor.close()
             if conexion_db:
                 conexion_db.close()
+
+    def filtrar_trans(self, id_usuario, nombre_categoria=None, tipo_categoria=None, fecha_inicio=None, fecha_fin=None):
+        conexion_db = None
+        cursor = None
+        try:
+            conexion_db = obtener_conexion()
+            cursor = conexion_db.cursor()
+            sql = """
+                SELECT t.id_transaccion, t.fecha, t.monto, c.nombre_categoria, c.tipo_categoria
+                FROM transaccion t
+                JOIN categoria c ON t.id_categoria = c.id_categoria
+                WHERE t.id_usuario = %s
+            """
+            valores = [id_usuario]
+            if nombre_categoria:
+                sql += " AND c.nombre_categoria = %s"
+                valores.append(nombre_categoria)
+            if tipo_categoria:
+                sql += " AND c.tipo_categoria = %s"
+                valores.append(tipo_categoria)
+            if fecha_inicio and fecha_fin:
+                sql += " AND t.fecha BETWEEN %s AND %s"
+                valores.extend([fecha_inicio, fecha_fin])
+            cursor.execute(sql, valores)
+            resultados = cursor.fetchall()
+            return resultados
+        except mysql.connector.Error as err:
+            return {"exito": False,
+                    "mensaje": "Error en la base de datos",
+                    "error": str(err)}
+        except Exception as e:
+            return {"exito": False,
+                    "mensaje": "error inesperado",
+                    "error": str(e)}
+        finally:
+            if cursor:
+                cursor.close()
+            if conexion_db:
+                conexion_db.close()
